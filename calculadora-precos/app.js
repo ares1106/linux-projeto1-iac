@@ -3,7 +3,7 @@
   'use strict';
 
   const CHAVE = 'calculadora-precos-v1';
-  const VERSAO = '7 (desconto por item — Atacadão)';
+  const VERSAO = '8 (foto da galeria)';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 

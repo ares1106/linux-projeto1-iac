@@ -81,7 +81,7 @@
   <section id="nota" class="painel">
     <div class="cartao">
       <h2>Ler nota fiscal</h2>
-      <p class="ajuda">Tire uma foto da nota (ou escolha uma imagem, PDF ou o arquivo XML da NF-e). Os itens aparecem numa tabela para conferir antes de salvar.</p>
+      <p class="ajuda">Tire uma foto da nota, escolha uma foto que já está no celular, ou abra o PDF/XML da NF-e. Os itens aparecem numa tabela para conferir antes de salvar.</p>
 
       <div class="metodo">
         <label class="opcao"><input type="radio" name="metodo" value="local" checked>
@@ -94,8 +94,11 @@
         <label class="btn primario arquivo">📷 Tirar foto
           <input id="nFoto" type="file" accept="image/*" capture="environment" hidden>
         </label>
-        <label class="btn secundario arquivo">📁 Escolher arquivo
-          <input id="nArquivo" type="file" accept="image/*,application/pdf,.xml,text/xml" hidden>
+        <label class="btn primario arquivo">🖼️ Foto já tirada (galeria)
+          <input id="nGaleria" type="file" accept="image/*" hidden>
+        </label>
+        <label class="btn secundario arquivo">📁 PDF ou XML da nota
+          <input id="nArquivo" type="file" hidden>
         </label>
       </div>
 

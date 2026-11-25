@@ -23,14 +23,22 @@ function status(msg, erro = false) {
 
 // ------------------------------------------------------------------ entrada de arquivo
 $('#nFoto').addEventListener('change', e => processarArquivo(e.target.files[0], e.target));
+$('#nGaleria').addEventListener('change', e => processarArquivo(e.target.files[0], e.target));
 $('#nArquivo').addEventListener('change', e => processarArquivo(e.target.files[0], e.target));
 
 async function processarArquivo(arquivo, input) {
-  if (!arquivo) return;
+  if (!arquivo) { status('Nenhum arquivo foi escolhido.', true); return; }
   input.value = '';
   $('#nTexto').textContent = '';
+  $('#nWhatsBox').classList.add('oculto');
   const ehXml = /xml/i.test(arquivo.type) || /\.xml$/i.test(arquivo.name);
   const ehPdf = arquivo.type === 'application/pdf' || /\.pdf$/i.test(arquivo.name);
+  const ehImagem = /^image\//i.test(arquivo.type) || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(arquivo.name);
+  if (!ehXml && !ehPdf && !ehImagem) {
+    status(`Este arquivo (${arquivo.name || 'sem nome'}) não é foto, PDF nem XML de nota.`, true);
+    return;
+  }
+  status(`Arquivo recebido (${(arquivo.size / 1048576).toFixed(1).replace('.', ',')} MB). Preparando…`);
   const metodo = document.querySelector('input[name=metodo]:checked').value;
 
   const previa = $('#nPrevia');
@@ -74,15 +82,41 @@ async function processarArquivo(arquivo, input) {
 }
 
 // ------------------------------------------------------------------ OCR no aparelho (Tesseract)
+/** Abre a foto de jeito compatível com iPhone (HEIC, fotos grandes, girada) */
+async function abrirImagem(arquivo) {
+  try {
+    return await createImageBitmap(arquivo, { imageOrientation: 'from-image' });
+  } catch (e1) {
+    // alternativa: <img>, que no iPhone abre também fotos HEIC
+    const url = URL.createObjectURL(arquivo);
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      await img.decode();
+      return img;
+    } catch (e2) {
+      throw new Error('não consegui abrir esta foto. Tente tirar um print (captura de tela) da foto e escolher o print, ou use "Tirar foto".');
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+  }
+}
+
 async function reduzirImagem(arquivo, maxLado, tipo = 'image/jpeg', qualidade = 0.88, cinza = false) {
-  const bmp = await createImageBitmap(arquivo);
-  const escala = Math.min(1, maxLado / Math.max(bmp.width, bmp.height));
+  const img = await abrirImagem(arquivo);
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!w || !h) throw new Error('a foto parece vazia ou corrompida');
+  const escala = Math.min(1, maxLado / Math.max(w, h));
   const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * escala); c.height = Math.round(bmp.height * escala);
+  c.width = Math.round(w * escala); c.height = Math.round(h * escala);
   const ctx = c.getContext('2d');
-  if (cinza) ctx.filter = 'grayscale(1) contrast(1.4)';
-  ctx.drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise(res => c.toBlob(res, tipo, qualidade));
+  if (cinza && 'filter' in ctx) ctx.filter = 'grayscale(1) contrast(1.4)';
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  if (img.close) img.close();
+  const blob = await new Promise(res => c.toBlob(res, tipo, qualidade));
+  if (!blob) throw new Error('o celular não conseguiu preparar a foto (memória). Tente de novo ou use um print da foto.');
+  return blob;
 }
 
 async function lerComOcr(arquivo) {
@@ -144,12 +178,14 @@ function paraBase64(blob) {
 }
 
 async function lerComClaude(arquivo, ehPdf) {
+  const dadosArquivo = ehPdf ? arquivo : await reduzirImagem(arquivo, 2000);
+  const anexo = ehPdf
+    ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: await paraBase64(dadosArquivo) } }
+    : { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await paraBase64(dadosArquivo) } };
+  status(`Foto preparada (${Math.round(dadosArquivo.size / 1024)} KB). Enviando para o Claude ler… (pode levar até 1 minuto)`);
+
   const { default: Anthropic } = await import(ANTHROPIC_SDK_URL);
   const client = new Anthropic({ apiKey: App.db.config.apiKey, dangerouslyAllowBrowser: true });
-
-  const anexo = ehPdf
-    ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: await paraBase64(arquivo) } }
-    : { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await paraBase64(await reduzirImagem(arquivo, 2000)) } };
 
   let resp;
   try {

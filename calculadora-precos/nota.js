@@ -121,7 +121,10 @@ async function reduzirImagem(arquivo, maxLado, tipo = 'image/jpeg', qualidade = 
 
 async function lerComOcr(arquivo) {
   status('Carregando leitor de texto (na primeira vez baixa ~15 MB)…');
-  const { createWorker } = await import(TESSERACT_URL);
+  const mod = await import(TESSERACT_URL);
+  // a versão ESM do Tesseract exporta tudo dentro de "default"
+  const createWorker = mod.createWorker || (mod.default && mod.default.createWorker);
+  if (typeof createWorker !== 'function') throw new Error('não consegui carregar o leitor de texto. Verifique a internet e tente de novo.');
   const worker = await createWorker('por', 1, {
     logger: m => {
       if (m.status === 'recognizing text') status(`Lendo a nota… ${Math.round(m.progress * 100)}%`);

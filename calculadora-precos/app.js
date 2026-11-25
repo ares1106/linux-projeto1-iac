@@ -3,7 +3,7 @@
   'use strict';
 
   const CHAVE = 'calculadora-precos-v1';
-  const VERSAO = '8 (foto da galeria)';
+  const VERSAO = '9 (corrige leitura no aparelho)';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 

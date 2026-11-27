@@ -49,6 +49,7 @@
           <button type="button" class="btn-mini" data-delta="5">+5</button>
         </div>
       </label>
+      <div class="chips" id="cChips" aria-label="Opções rápidas de lucro"></div>
 
       <div class="resultado">
         <div>
@@ -119,6 +120,7 @@
         </div>
         <button type="button" class="btn-mini btn-arred" style="width:100%"></button>
       </div>
+      <div class="chips-linha"><span>Lucro nos itens marcados:</span><div class="chips" id="nChips"></div></div>
       <div id="nResumoVar" class="resumo-var"></div>
       <p class="ajuda">Confira descrição e custo. "Un/emb" divide o custo quando o item vem em caixa/fardo (ex.: CX com 12 → custo por unidade).</p>
       <div class="tabela-rolagem">
@@ -195,6 +197,9 @@
       <div class="linha2">
         <label>Lucro padrão (%)
           <input id="aMargem" type="text" inputmode="decimal">
+        </label>
+        <label>Opções rápidas de lucro (%)
+          <input id="aMargensRapidas" type="text" placeholder="20, 25, 30, 35, 40, 50">
         </label>
         <label>Arredondar preço
           <select id="aArredondar">

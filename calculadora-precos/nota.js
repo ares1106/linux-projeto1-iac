@@ -327,6 +327,8 @@ function resumoVariacoes() {
 function renderTabela() {
   $('#nResultado').classList.remove('oculto');
   resumoVariacoes();
+  const marg = [...new Set(itens.filter(it => it.marcado).map(it => it.margem))];
+  $('#nChips').innerHTML = App.htmlChips(marg.length === 1 ? marg[0] : NaN);
   $('#nCategoriaTodos').innerHTML = App.opcoesCategorias($('#nCategoriaTodos').value || categoriaPadrao());
   $('#nTabela tbody').innerHTML = itens.map((it, i) => {
     const calc = App.calcularPreco(custoUn(it), it.margem);
@@ -370,6 +372,15 @@ $('#nTabela').addEventListener('click', async e => {
   if (b.dataset.acao === 'remover') { itens.splice(i, 1); renderTabela(); return; }
   const v = await App.pedirPrecoManual({ nome: it.nome, custo: custoUn(it), margem: it.margem, precoAtual: it.precoManual });
   if (v != null) { it.precoManual = v; it.marcado = true; renderTabela(); }
+});
+
+$('#nChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-margem]'); if (!b) return;
+  const m = Number(b.dataset.margem);
+  const marcados = itens.filter(it => it.marcado);
+  marcados.forEach(it => { it.margem = m; it.precoManual = null; });
+  renderTabela();
+  App.aviso(`${App.pct(m)} aplicado a ${marcados.length} item(ns). Para um item só, mude na coluna %.`);
 });
 
 $('#nAplicarCat').addEventListener('click', () => {

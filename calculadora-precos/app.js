@@ -3,13 +3,13 @@
   'use strict';
 
   const CHAVE = 'calculadora-precos-v1';
-  const VERSAO = '9 (corrige leitura no aparelho)';
+  const VERSAO = '10 (opções rápidas de lucro)';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
   // ---------------------------------------------------------------- dados
   const padrao = () => ({
-    config: { margemPadrao: 30, arredondar: '5', arredondarV2: true, apiKey: '' },
+    config: { margemPadrao: 30, margensRapidas: [15, 20, 25, 30, 35, 40, 50, 60, 80, 100], arredondar: '5', arredondarV2: true, apiKey: '' },
     categorias: [{ id: 'geral', nome: 'Geral', margem: 30 }],
     produtos: [],
     historico: [],
@@ -336,6 +336,7 @@
 
   function recalcular() {
     const custo = num(cCusto.value), margem = num(cMargem.value);
+    renderChipsCalcular();
     const preco = calcularPreco(custo, margem);
     $('#cPreco').textContent = brl(isFinite(preco) ? preco : 0);
     let det = isFinite(preco) ? `Lucro por unidade: ${brl(preco - custo)}` : 'Digite o custo do produto';
@@ -378,6 +379,17 @@
       cCat.value = p.categoriaId;
       cMargem.value = fmtNum(p.margem, 0);
     }
+    recalcular();
+  });
+  // Botões de % prontos (configuráveis em Ajustes)
+  function htmlChips(atual) {
+    return (db.config.margensRapidas || []).map(m =>
+      `<button type="button" class="chip${Math.abs(m - atual) < 0.001 ? ' ativo' : ''}" data-margem="${m}">${pct(m)}</button>`).join('');
+  }
+  function renderChipsCalcular() { $('#cChips').innerHTML = htmlChips(num(cMargem.value)); }
+  $('#cChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-margem]'); if (!b) return;
+    cMargem.value = fmtNum(Number(b.dataset.margem), 0);
     recalcular();
   });
   $$('#calcular [data-delta]').forEach(b => b.addEventListener('click', () => {
@@ -456,6 +468,7 @@
         <div class="acoes">
           <button class="btn-mini" data-acao="manual">Ajustar preço</button>
           <button class="btn-mini" data-acao="editar">Editar / recalcular</button>
+          <button class="btn-mini" data-acao="margem">Mudar % (${pct(p.margem)})</button>
           <button class="btn-mini" data-acao="renomear">Renomear</button>
           ${p.manual ? '<button class="btn-mini" data-acao="voltar">Voltar ao calculado</button>' : ''}
           <button class="btn-mini" data-acao="excluir">Excluir</button>
@@ -474,6 +487,17 @@
       abrirAba('calcular');
       cNome.value = p.nome; cCusto.value = fmtNum(p.custo); cCat.value = p.categoriaId; cMargem.value = fmtNum(p.margem, 0);
       recalcular();
+    } else if (acao === 'margem') {
+      const v = num(prompt(`Nova % de lucro para "${p.nome}" (hoje ${pct(p.margem)}).\nCusto: ${brl(p.custo)}`, fmtNum(p.margem, 0)));
+      if (isFinite(v) && v >= 0) {
+        p.margem = v;
+        p.precoCalculado = calcularPreco(p.custo, v);
+        if (p.manual && !confirm(`Este produto tinha preço manual (${brl(p.precoFinal)}). Trocar pelo novo calculado ${brl(p.precoCalculado)}?`)) {
+          salvar(); renderProdutos(); return;
+        }
+        p.precoFinal = p.precoCalculado; p.manual = false; p.atualizado = new Date().toISOString();
+        salvar(); renderProdutos(); aviso(`${p.nome}: ${pct(v)} → ${brl(p.precoFinal)}`);
+      }
     } else if (acao === 'renomear') {
       const novo = prompt('Nome do produto (é assim que aparece na lista do WhatsApp):', p.nome);
       if (novo && novo.trim() && novo.trim() !== p.nome) {
@@ -601,6 +625,7 @@
   function renderAjustes() {
     $('#aMargem').value = fmtNum(db.config.margemPadrao, 0);
     $('#aArredondar').value = db.config.arredondar;
+    $('#aMargensRapidas').value = (db.config.margensRapidas || []).map(m => fmtNum(m, 0)).join(' ');
     $('#aApiKey').value = db.config.apiKey || '';
     $('#aCategorias').innerHTML = db.categorias.map(c => `
       <div class="cat-linha" data-id="${esc(c.id)}">
@@ -616,6 +641,13 @@
       if (geral && geral.margem === db.config.margemPadrao) geral.margem = v;
       db.config.margemPadrao = v; salvar(); renderAjustes(); aviso('Lucro padrão: ' + pct(v));
     }
+  });
+  $('#aMargensRapidas').addEventListener('change', e => {
+    // aceita "20 25 30", "20; 25; 30" ou "20, 25, 30" (vírgula seguida de espaço separa)
+    const partes = e.target.value.replace(/,\s+/g, ' ').split(/[\s;]+/);
+    const lista = [...new Set(partes.map(num).filter(v => isFinite(v) && v >= 0 && v <= 1000))].sort((a, b) => a - b);
+    if (!lista.length) { aviso('Digite as % separadas por espaço, ex.: 20 25 30'); return; }
+    db.config.margensRapidas = lista; salvar(); renderAjustes(); aviso('Opções de lucro salvas');
   });
   $('#aArredondar').addEventListener('change', e => mudarArredondamento(e.target.value));
   $('#aApiKey').addEventListener('change', e => { db.config.apiKey = e.target.value.trim(); salvar(); aviso('Chave salva neste aparelho'); });
@@ -740,7 +772,7 @@
     num, brl, pct, fmtNum, esc, normalizar, aviso,
     calcularPreco, margemDaCategoria, opcoesCategorias, categoria,
     salvarProduto, registrarAjuste, pedirPrecoManual, salvar,
-    compararCusto, produtoPorNome, textoVariacao, encontrarParecidos, RECONHECER_AUTO, abrirListaWhats
+    htmlChips, compararCusto, produtoPorNome, textoVariacao, encontrarParecidos, RECONHECER_AUTO, abrirListaWhats
   };
 
   // ---------------------------------------------------------------- início

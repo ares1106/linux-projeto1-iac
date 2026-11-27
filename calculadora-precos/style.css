@@ -211,3 +211,13 @@ label.check { display: flex; gap: 8px; align-items: center; color: var(--texto);
 @media (prefers-color-scheme: dark) { .btn-arred.ligado { color: #0c1a12; } }
 
 .tabela .meta-desc { font-size: .75rem; color: var(--verde); white-space: nowrap; }
+
+/* Opções rápidas de lucro */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+.chip { border: 1px solid var(--borda); background: var(--fundo); color: var(--texto); border-radius: 99px;
+  padding: 7px 12px; font-size: .92rem; cursor: pointer; min-width: 52px; }
+.chip.ativo { background: var(--verde); border-color: var(--verde); color: #fff; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .chip.ativo { color: #0c1a12; } }
+.chips-linha { margin: 4px 0 8px; }
+.chips-linha span { display: block; font-size: .85rem; color: var(--suave); margin-bottom: 6px; }
+.chips-linha .chips { margin: 0; }

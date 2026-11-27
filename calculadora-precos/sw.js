@@ -1,4 +1,4 @@
-const CACHE = 'precos-v13';
+const CACHE = 'precos-v14';
 const FILES = ['./', './index.html', './style.css', './app.js', './nota.js', './parser.js', './reconhecer.js', './manifest.json', './icon.svg'];
 self.addEventListener('install', e => {
   self.skipWaiting();

@@ -3,13 +3,13 @@
   'use strict';
 
   const CHAVE = 'calculadora-precos-v1';
-  const VERSAO = '13 (nomes sem abreviação)';
+  const VERSAO = '14 (leitura inteligente por padrão)';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
   // ---------------------------------------------------------------- dados
   const padrao = () => ({
-    config: { margemPadrao: 30, margensRapidas: [15, 20, 25, 30, 35, 40, 50, 60, 80, 100], arredondar: '5', arredondarV2: true, apiKey: '' },
+    config: { metodoLeitura: 'claude', margemPadrao: 30, margensRapidas: [15, 20, 25, 30, 35, 40, 50, 60, 80, 100], arredondar: '5', arredondarV2: true, apiKey: '' },
     categorias: [{ id: 'geral', nome: 'Geral', margem: 30 }],
     produtos: [],
     historico: [],
@@ -858,6 +858,12 @@
   };
 
   // ---------------------------------------------------------------- início
+  // Tipo de leitura da nota: começa na Leitura inteligente; se ela trocar, o app lembra a escolha
+  document.querySelectorAll('input[name=metodo]').forEach(r => {
+    r.checked = r.value === (db.config.metodoLeitura || 'claude');
+    r.addEventListener('change', () => { if (r.checked) { db.config.metodoLeitura = r.value; salvar(); } });
+  });
+
   if (db.produtos.some(p => p._recalcular)) { recalcularProdutos(); salvar(); }
   atualizarBotoesArred();
   $('#versao').textContent = 'Versão do app: ' + VERSAO;

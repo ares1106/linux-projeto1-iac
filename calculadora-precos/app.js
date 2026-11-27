@@ -3,7 +3,7 @@
   'use strict';
 
   const CHAVE = 'calculadora-precos-v1';
-  const VERSAO = '10 (opções rápidas de lucro)';
+  const VERSAO = '11 (tocar no preço para ajustar)';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
@@ -293,6 +293,8 @@
     inp.value = fmtNum(precoAtual || calculado);
     const atualizar = () => { $('#mComparacao').innerHTML = htmlComparacao(custo, calculado, num(inp.value), margem); };
     inp.oninput = atualizar;
+    // Enter/"Ir" no teclado confirma (senão o formulário usaria o 1º botão, "Cancelar")
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); dlg.close('ok'); } };
     atualizar();
     return new Promise(res => {
       dlg.onclose = () => {
@@ -338,9 +340,15 @@
     const custo = num(cCusto.value), margem = num(cMargem.value);
     renderChipsCalcular();
     const preco = calcularPreco(custo, margem);
-    $('#cPreco').textContent = brl(isFinite(preco) ? preco : 0);
+    const manualAtivo = modoManual && num(cManual.value) > 0;
+    $('#cPreco').textContent = brl(manualAtivo ? num(cManual.value) : (isFinite(preco) ? preco : 0));
+    $('#cPrecoBtn').classList.toggle('manual', manualAtivo);
     let det = isFinite(preco) ? `Lucro por unidade: ${brl(preco - custo)}` : 'Digite o custo do produto';
     if (isFinite(preco) && Math.abs(preco - precoExato(custo, margem)) >= 0.005) det = `Exato: ${brl(precoExato(custo, margem))} → arredondado · ` + det;
+    if (manualAtivo && isFinite(preco)) {
+      const pm = num(cManual.value);
+      det = `Preço manual (calculado era ${brl(preco)}) · lucro por unidade: ${brl(pm - custo)} · lucro real ${pct(margemReal(custo, pm))}`;
+    }
     const ult = cNome.value.trim() && ultimoAjuste(cNome.value);
     if (ult) det += ` · Último ajuste manual: ${brl(ult.precoManual)} em ${data(ult.data)} (lucro real ${pct(ult.margemReal)})`;
     $('#cDetalhe').textContent = det;
@@ -397,6 +405,23 @@
     cMargem.value = fmtNum(Math.max(0, m), 0);
     recalcular();
   }));
+
+  // Tocar no preço abre o ajuste manual
+  $('#cPrecoBtn').addEventListener('click', async () => {
+    const custo = num(cCusto.value), margem = num(cMargem.value);
+    if (!(custo > 0)) { aviso('Digite o custo primeiro'); cCusto.focus(); return; }
+    const atual = modoManual && num(cManual.value) > 0 ? num(cManual.value) : null;
+    const v = await pedirPrecoManual({ nome: cNome.value.trim() || 'Produto', custo, margem, precoAtual: atual });
+    if (v == null) return;
+    if (!modoManual) {
+      modoManual = true;
+      $('#cManualBox').classList.remove('oculto');
+      $('#btnManual').textContent = 'Cancelar ajuste manual';
+    }
+    cManual.value = fmtNum(v);
+    recalcular();
+    aviso('Preço ajustado — toque em "Salvar produto"');
+  });
 
   $('#btnManual').addEventListener('click', () => {
     modoManual = !modoManual;
@@ -464,7 +489,7 @@
             <div class="meta">Desde a 1ª compra: ${(() => { const a = p.custos[0].custo, z = p.custos[p.custos.length - 1].custo, d = (z - a) / a * 100; return `${sinal(d)}${pct(Math.abs(d))} (${brl(a)} → ${brl(z)})`; })()}</div>
           </details>` : ''}
         </div>
-        <div class="preco">${brl(p.precoFinal)}</div>
+        <button type="button" class="preco preco-toque" data-acao="manual" title="Toque para ajustar o preço">${brl(p.precoFinal)} <span class="lapis">✏️</span></button>
         <div class="acoes">
           <button class="btn-mini" data-acao="manual">Ajustar preço</button>
           <button class="btn-mini" data-acao="editar">Editar / recalcular</button>

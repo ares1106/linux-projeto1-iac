@@ -342,7 +342,7 @@ function renderTabela() {
         ? `<div class="meta-desc" title="(${brl(it.total)} − ${brl(it.desconto)}) ÷ ${App.fmtNum(it.quantidade, 0)}">desc. ${brl(it.desconto)} já tirado</div>` : ''}</td>
       <td><select data-c="categoriaId">${App.opcoesCategorias(it.categoriaId)}</select></td>
       <td><input type="text" class="peq" data-c="margem" inputmode="decimal" value="${fmtNum(it.margem, 0)}"></td>
-      <td class="venda ${it.precoManual != null ? 'manual' : ''}" title="${it.precoManual != null ? 'Preço manual (calculado ' + brl(calc) + ')' : ''}">${brl(venda)}</td>
+      <td class="venda ${it.precoManual != null ? 'manual' : ''}" title="${it.precoManual != null ? 'Preço manual (calculado ' + brl(calc) + ')' : 'Toque para ajustar'}"><button type="button" class="preco-toque" data-acao="manual">${brl(venda)} <span class="lapis">✏️</span></button></td>
       ${celulaVariacao(it)}
       <td><button class="btn-mini" data-acao="manual">Ajustar</button> <button class="btn-mini" data-acao="remover" title="Remover linha">✕</button></td>
     </tr>`;

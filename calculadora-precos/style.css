@@ -221,3 +221,16 @@ label.check { display: flex; gap: 8px; align-items: center; color: var(--texto);
 .chips-linha { margin: 4px 0 8px; }
 .chips-linha span { display: block; font-size: .85rem; color: var(--suave); margin-bottom: 6px; }
 .chips-linha .chips { margin: 0; }
+
+/* Preço clicável (abre o ajuste manual) */
+.preco-toque { background: none; border: 0; padding: 2px 4px; margin: 0 -4px; font: inherit; color: inherit;
+  cursor: pointer; border-radius: 8px; text-align: inherit; display: inline-flex; align-items: center; gap: 4px;
+  border-bottom: 2px dashed currentColor; }
+.preco-toque:hover, .preco-toque:focus-visible { background: rgba(127,127,127,.12); }
+.preco-toque .lapis { font-size: .7em; opacity: .75; }
+.preco-toque.grande strong { font-size: 2.2rem; color: var(--verde); }
+.preco-toque.grande { border-bottom-width: 3px; color: var(--verde); }
+.preco-toque.grande.manual strong, .preco-toque.grande.manual { color: #b26a00; }
+.resultado .rotulo small { font-size: .78rem; }
+.item .preco.preco-toque { justify-self: end; font-weight: 700; font-size: 1.15rem; color: var(--verde); }
+.tabela .venda .preco-toque { font-weight: 700; white-space: nowrap; }

@@ -336,7 +336,7 @@ function renderTabela() {
     return `<tr data-i="${i}" class="${it.marcado ? '' : 'desmarcado'}">
       <td><input type="checkbox" data-c="marcado" ${it.marcado ? 'checked' : ''}></td>
       <td><input type="text" data-c="nome" value="${esc(it.nome)}"></td>
-      <td><input type="text" class="num" data-c="custoEmb" inputmode="decimal" value="${fmtNum(it.custoEmb)}"></td>
+      <td><input type="text" class="num dinheiro" data-c="custoEmb" inputmode="numeric" value="${fmtNum(it.custoEmb)}"></td>
       <td><input type="text" class="peq" data-c="unPorEmb" inputmode="numeric" value="${it.unPorEmb}"></td>
       <td class="custo-un">${brl(custoUn(it))}${it.desconto > 0
         ? `<div class="meta-desc" title="(${brl(it.total)} − ${brl(it.desconto)}) ÷ ${App.fmtNum(it.quantidade, 0)}">desc. ${brl(it.desconto)} já tirado</div>` : ''}</td>

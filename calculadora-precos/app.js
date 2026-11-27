@@ -3,7 +3,7 @@
   'use strict';
 
   const CHAVE = 'calculadora-precos-v1';
-  const VERSAO = '11 (tocar no preço para ajustar)';
+  const VERSAO = '12 (vírgula automática)';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
@@ -306,6 +306,18 @@
       setTimeout(() => { inp.focus(); inp.select(); }, 50);
     });
   }
+
+  // ---------------------------------------------------------------- vírgula automática nos valores em R$
+  // Como em app de banco: digitar 2 9 9 vira 2,99; 1 2 3 4 5 vira 123,45. Apagar tira o último número.
+  function mascaraDinheiro(el) {
+    const digitos = el.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9);
+    el.value = digitos ? fmtNum(Number(digitos) / 100) : '';
+    try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) { /* ignora */ }
+  }
+  // "capture" para formatar antes dos outros avisos de digitação (que recalculam o preço)
+  document.addEventListener('input', e => {
+    if (e.target.classList && e.target.classList.contains('dinheiro')) mascaraDinheiro(e.target);
+  }, true);
 
   // ---------------------------------------------------------------- abas
   function abrirAba(nome) {

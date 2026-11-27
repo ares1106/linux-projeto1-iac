@@ -34,7 +34,7 @@
       <datalist id="listaProdutos"></datalist>
       <div class="linha2">
         <label>Custo (R$)
-          <input id="cCusto" type="text" inputmode="decimal" placeholder="0,00">
+          <input id="cCusto" class="dinheiro" type="text" inputmode="numeric" placeholder="0,00" autocomplete="off">
         </label>
         <label>Ramo / categoria
           <select id="cCategoria"></select>
@@ -67,7 +67,7 @@
 
       <div id="cManualBox" class="manual-box oculto">
         <label>Preço manual (R$)
-          <input id="cManual" type="text" inputmode="decimal" placeholder="0,00">
+          <input id="cManual" class="dinheiro" type="text" inputmode="numeric" placeholder="0,00" autocomplete="off">
         </label>
         <div class="comparacao" id="cComparacao"></div>
       </div>
@@ -284,7 +284,7 @@
     <h2 id="mTitulo">Ajuste manual</h2>
     <div class="info" id="mInfo"></div>
     <label>Novo preço (R$)
-      <input id="mPreco" type="text" inputmode="decimal">
+      <input id="mPreco" class="dinheiro" type="text" inputmode="numeric" autocomplete="off">
     </label>
     <div class="comparacao" id="mComparacao"></div>
     <div class="botoes">

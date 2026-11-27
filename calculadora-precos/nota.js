@@ -156,10 +156,11 @@ const ESQUEMA_ITENS = {
           valor_unitario: { type: 'number', description: 'Valor unitário em reais, como na nota' },
           valor_total: { type: 'number', description: 'Valor total do item em reais, ANTES do desconto, como impresso na coluna de total' },
           desconto: { type: 'number', description: 'Desconto deste item em reais (linha "desconto sobre item" logo abaixo dele). 0 se não houver.' },
+          nome_completo: { type: 'string', description: 'Nome do produto por extenso, sem abreviações, como o cliente entende numa lista de preços: tipo + marca + variação + tamanho. Ex.: "MILHO PIP YOKI 500G" → "Milho de Pipoca Yoki 500g"' },
           codigo_barras: { type: 'string', description: 'Código de barras (EAN/GTIN) do item se estiver impresso na nota; vazio se não houver' },
           unidades_por_embalagem: { type: 'number', description: 'Quantas unidades vêm dentro de cada caixa/fardo/pacote, se a descrição indicar (ex.: CX12, 12X1L, FD 6UN). 1 se não houver.' }
         },
-        required: ['descricao', 'quantidade', 'unidade', 'valor_unitario', 'valor_total', 'desconto', 'codigo_barras', 'unidades_por_embalagem'],
+        required: ['descricao', 'nome_completo', 'quantidade', 'unidade', 'valor_unitario', 'valor_total', 'desconto', 'codigo_barras', 'unidades_por_embalagem'],
         additionalProperties: false
       }
     },
@@ -215,7 +216,10 @@ async function lerComClaude(arquivo, ehPdf) {
               'O "NX" antes do tamanho é quantas unidades vêm na embalagem → unidades_por_embalagem (1X370G → 1; 12X1L → 12; 6X500ML → 6). ' +
               'CONFERÊNCIA: a soma de valor_total dos itens deve bater com o valor total da nota, e a soma dos descontos com o desconto total; ' +
               'se não bater, releia antes de responder. Preencha soma_valor_total, desconto_total e valor_a_pagar com o que está impresso no fim. ' +
-              'Se um valor estiver ilegível, estime pelo total ÷ quantidade.'
+              'Se um valor estiver ilegível, estime pelo total ÷ quantidade. ' +
+              'NOMES: em "descricao" copie o texto como está na nota; em "nome_completo" escreva o nome por extenso, sem abreviações, ' +
+              'com acentos e marca (ex.: "MILHO PIP YOKI 500G" → "Milho de Pipoca Yoki 500g"; "CR LEITE NESTLE 200G" → "Creme de Leite Nestlé 200g"). ' +
+              'Não invente marca nem tamanho que não estejam na nota.'
           }
         ]
       }]
@@ -249,13 +253,62 @@ function conferir(itens, aPagar) {
   return { ok: Math.abs(soma - aPagar) <= 0.05, soma, descontos, aPagar };
 }
 
+// ------------------------------------------------------------------ corrigir nomes abreviados (lista do WhatsApp)
+window.corrigirNomesComClaude = async function (produtos) {
+  const { default: Anthropic } = await import(ANTHROPIC_SDK_URL);
+  const client = new Anthropic({ apiKey: App.db.config.apiKey, dangerouslyAllowBrowser: true });
+  const esquema = {
+    type: 'object',
+    properties: {
+      nomes: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: { id: { type: 'string' }, nome: { type: 'string' } },
+          required: ['id', 'nome'], additionalProperties: false
+        }
+      }
+    },
+    required: ['nomes'], additionalProperties: false
+  };
+  let resp;
+  try {
+    resp = await client.beta.messages.create({
+      model: 'claude-opus-5-5',
+      max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: esquema } },
+      messages: [{
+        role: 'user',
+        content: 'Estes são nomes de produtos de um mercado, que vão numa lista de preços enviada aos clientes pelo WhatsApp. ' +
+          'Muitos vieram de notas fiscais, com abreviações. Para cada um, devolva o nome por extenso, fácil de entender: ' +
+          'tipo do produto + marca + variação + tamanho, com acentos, maiúscula só no início das palavras e nas marcas, ' +
+          'medidas como 500g, 1kg, 2L, 350ml (ex.: "Milho Pip Yoki 500g" → "Milho de Pipoca Yoki 500g"). ' +
+          'Não invente marca, sabor nem tamanho. Se o nome já estiver bom ou você não souber a abreviação, devolva igual. ' +
+          '"nota" é o texto original da nota, quando existir. Devolva todos os ids.\n\n' + JSON.stringify(produtos)
+      }]
+    });
+  } catch (err) {
+    if (err instanceof Anthropic.AuthenticationError) throw new Error('chave de API inválida');
+    if (err instanceof Anthropic.RateLimitError) throw new Error('sem créditos ou muitas chamadas seguidas');
+    if (err instanceof Anthropic.APIConnectionError) throw new Error('sem internet');
+    if (err instanceof Anthropic.APIError) throw new Error(`serviço respondeu ${err.status}`);
+    throw err;
+  }
+  if (resp.stop_reason === 'refusal') throw new Error('o Claude recusou o pedido');
+  if (resp.stop_reason === 'max_tokens') throw new Error('lista grande demais; filtre menos produtos');
+  const texto = resp.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  return JSON.parse(texto).nomes || [];
+};
+
 // ------------------------------------------------------------------ tabela de conferência
 function categoriaPadrao() { return App.db.categorias[0].id; }
 
 function montarItens(lidos) {
   const cat = $('#nCategoriaTodos').value || categoriaPadrao();
   itens = lidos.map(l => {
-    const it = { nome: l.descricao, ean: l.ean || '' };
+    const it = { nome: l.descricao, nomeLegivel: l.nomeLegivel || '', ean: l.ean || '' };
     reconhecer(it);
     // Se reconheceu o produto, reaproveita ramo e %
     const existente = vinculado(it);
@@ -335,7 +388,11 @@ function renderTabela() {
     const venda = it.precoManual ?? calc;
     return `<tr data-i="${i}" class="${it.marcado ? '' : 'desmarcado'}">
       <td><input type="checkbox" data-c="marcado" ${it.marcado ? 'checked' : ''}></td>
-      <td><input type="text" data-c="nome" value="${esc(it.nome)}"></td>
+      <td><input type="text" data-c="nome" value="${esc(it.nome)}">${(() => {
+        const prod = vinculado(it);
+        const lista = prod ? prod.nome : (it.nomeLegivel || window.Reconhecer.nomeAmigavel(it.nome));
+        return lista && lista !== it.nome ? `<div class="na-lista">Na lista: ${esc(lista)}</div>` : '';
+      })()}</td>
       <td><input type="text" class="num dinheiro" data-c="custoEmb" inputmode="numeric" value="${fmtNum(it.custoEmb)}"></td>
       <td><input type="text" class="peq" data-c="unPorEmb" inputmode="numeric" value="${it.unPorEmb}"></td>
       <td class="custo-un">${brl(custoUn(it))}${it.desconto > 0
@@ -353,7 +410,7 @@ $('#nTabela').addEventListener('change', e => {
   const tr = e.target.closest('tr[data-i]'); if (!tr) return;
   const it = itens[tr.dataset.i]; const c = e.target.dataset.c;
   if (c === 'marcado') it.marcado = e.target.checked;
-  else if (c === 'nome') { it.nome = e.target.value; reconhecer(it); }
+  else if (c === 'nome') { it.nome = e.target.value; it.nomeLegivel = ''; reconhecer(it); }
   else if (c === 'vinculo') {
     it.vinculo = e.target.value;
     const p = vinculado(it);
@@ -403,7 +460,7 @@ $('#nSalvarTodos').addEventListener('click', () => {
   const ids = [];
   sel.forEach(it => {
     const porKg = /^KG/.test(it.unidade || '') && !(it.unPorEmb > 1);
-    const prod = App.salvarProduto({ nome: it.nome, produtoId: it.vinculo || null, ean: it.ean, porKg, custo: Math.round(custoUn(it) * 10000) / 10000, categoriaId: it.categoriaId, margem: it.margem });
+    const prod = App.salvarProduto({ nome: it.nome, nomeExibicao: it.nomeLegivel, produtoId: it.vinculo || null, ean: it.ean, porKg, custo: Math.round(custoUn(it) * 10000) / 10000, categoriaId: it.categoriaId, margem: it.margem });
     ids.push(prod.id);
     if (prod.variacaoAgora && prod.variacaoAgora.diferenca > 0) aumentos++;
     if (it.precoManual != null) { App.registrarAjuste(prod, it.precoManual); ajustes++; }

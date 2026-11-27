@@ -3,7 +3,7 @@
   'use strict';
 
   const CHAVE = 'calculadora-precos-v1';
-  const VERSAO = '12 (vírgula automática)';
+  const VERSAO = '13 (nomes sem abreviação)';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
@@ -39,7 +39,25 @@
   }
   function migrarProduto(p) {
     if (!Array.isArray(p.custos)) p.custos = [{ data: p.atualizado || p.criado || new Date().toISOString(), custo: p.custo }];
+    atualizarNomeExibicao(p);
     return p;
+  }
+  /** Nome que vem da nota, em maiúsculas (ex.: "MILHO PIP YOKI 500G") */
+  const ehNomeDeNota = n => { const l = String(n || '').replace(/[^A-Za-zÀ-ÿ]/g, ''); return l.length > 1 && l === l.toUpperCase(); };
+  /**
+   * Refaz o nome bonito a partir do nome original da nota, para que melhorias no dicionário
+   * de abreviações valham também para produtos já salvos. Nome renomeado à mão ou pelo Claude não muda.
+   */
+  function atualizarNomeExibicao(p) {
+    if (!window.Reconhecer) return;
+    // Produtos de versões antigas: se já foram renomeados (o nome anterior, escrito normal, ficou nos apelidos), respeita
+    if (!p.nomeV13) {
+      p.nomeV13 = true;
+      if ((p.apelidos || []).some(a => !ehNomeDeNota(a))) p.nomeManual = true;
+    }
+    if (p.nomeManual) return;
+    if (!p.nomeOriginal) p.nomeOriginal = (p.apelidos || []).find(ehNomeDeNota) || (ehNomeDeNota(p.nome) ? p.nome : '');
+    if (p.nomeOriginal) p.nome = window.Reconhecer.nomeAmigavel(p.nomeOriginal);
   }
   let db = carregar();
   function salvar() {
@@ -154,7 +172,7 @@
    * Salva/atualiza um produto. Se produtoId vier (produto reconhecido), atualiza esse produto
    * e guarda o nome da nota como "apelido" para reconhecer direto na próxima vez.
    */
-  function salvarProduto({ nome, custo, categoriaId, margem, precoFinal, manual, produtoId, ean, porKg }) {
+  function salvarProduto({ nome, custo, categoriaId, margem, precoFinal, manual, produtoId, ean, porKg, nomeExibicao }) {
     nome = (nome || '').trim();
     if (!nome) nome = 'Produto sem nome';
     const chave = normalizar(nome);
@@ -164,8 +182,10 @@
     const agora = new Date().toISOString();
     let variacao = null;
     if (!p) {
-      const bonito = window.Reconhecer.nomeAmigavel(nome);
+      const bonito = (nomeExibicao || '').trim() || window.Reconhecer.nomeAmigavel(nome);
       p = { id: uid(), nome: bonito, criado: agora, custos: [{ data: agora, custo }], apelidos: bonito !== nome ? [nome] : [] };
+      if (ehNomeDeNota(nome)) p.nomeOriginal = nome;
+      if ((nomeExibicao || '').trim()) p.nomeManual = true; // nome por extenso vindo do Claude
       db.produtos.push(p);
     } else {
       migrarProduto(p);
@@ -539,7 +559,7 @@
       const novo = prompt('Nome do produto (é assim que aparece na lista do WhatsApp):', p.nome);
       if (novo && novo.trim() && novo.trim() !== p.nome) {
         if (!(p.apelidos || []).some(a => normalizar(a) === normalizar(p.nome))) (p.apelidos = p.apelidos || []).push(p.nome);
-        p.nome = novo.trim(); salvar(); renderProdutos(); aviso('Nome atualizado');
+        p.nome = novo.trim(); p.nomeManual = true; salvar(); renderProdutos(); aviso('Nome atualizado');
       }
     } else if (acao === 'voltar') {
       p.precoFinal = calcularPreco(p.custo, p.margem); p.manual = false; p.atualizado = new Date().toISOString();
@@ -796,6 +816,31 @@
     }
     window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
   });
+  // Corrige abreviações que o dicionário não conhece, usando o Claude (precisa da chave em Ajustes)
+  $('#lCorrigir').addEventListener('click', async () => {
+    if (!db.config.apiKey) { aviso('Para isso, cole a chave do Claude em Ajustes'); return; }
+    const lista = produtosDaLista().filter(p => p.precoFinal > 0);
+    if (!lista.length) { aviso('Nenhum produto na lista'); return; }
+    const btn = $('#lCorrigir'); const txt = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Corrigindo nomes… (até 1 minuto)';
+    try {
+      const novos = await window.corrigirNomesComClaude(lista.map(p => ({ id: p.id, nome: p.nome, nota: p.nomeOriginal || '' })));
+      let n = 0;
+      novos.forEach(({ id, nome }) => {
+        const p = db.produtos.find(x => x.id === id);
+        nome = (nome || '').trim();
+        if (p && nome && nome !== p.nome) {
+          if (!(p.apelidos || []).some(a => normalizar(a) === normalizar(p.nome))) (p.apelidos = p.apelidos || []).push(p.nome);
+          p.nome = nome; p.nomeManual = true; n++;
+        }
+      });
+      salvar(); atualizarLista();
+      aviso(n ? `${n} nome(s) corrigido(s). Se algum ficar errado, use "Renomear" em Produtos.` : 'Os nomes já estavam por extenso');
+    } catch (err) {
+      aviso('Não deu para corrigir agora: ' + (err.message || err));
+    } finally { btn.disabled = false; btn.textContent = txt; }
+  });
+
   $('#lCopiar').addEventListener('click', async () => {
     const t = $('#lTexto');
     try { await navigator.clipboard.writeText(t.value); }

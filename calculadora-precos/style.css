@@ -234,3 +234,5 @@ label.check { display: flex; gap: 8px; align-items: center; color: var(--texto);
 .resultado .rotulo small { font-size: .78rem; }
 .item .preco.preco-toque { justify-self: end; font-weight: 700; font-size: 1.15rem; color: var(--verde); }
 .tabela .venda .preco-toque { font-weight: 700; white-space: nowrap; }
+
+.tabela .na-lista { font-size: .75rem; color: var(--suave); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }

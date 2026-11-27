@@ -182,6 +182,7 @@ export function itensDoClaude(dados) {
     const total = i.valor_total > 0 ? i.valor_total : (i.valor_unitario || 0) * quantidade;
     const item = {
       descricao: i.descricao,
+      nomeLegivel: (i.nome_completo || '').trim(),
       quantidade,
       unidade: limparUnidade(i.unidade),
       valorUnitario: total / quantidade || i.valor_unitario || 0,

@@ -24,8 +24,56 @@
     POL: 'POLVILHO', GEL: 'GELATINA', SUC: 'SUCO', NECT: 'NECTAR', ENERG: 'ENERGETICO',
     PET: 'PET', LATA: 'LATA', LN: 'LONG NECK', ZERO: 'ZERO', DIET: 'DIET', LIGHT: 'LIGHT',
     ORIG: 'ORIGINAL', TRADIC: 'TRADICIONAL', GRANUL: 'GRANULADO', REFIN: 'REFINADO',
-    CRIST: 'CRISTAL', ROSQ: 'ROSQUINHA', REC: 'RECHEADO', RECH: 'RECHEADO', MORT: 'MORTADELA'
+    CRIST: 'CRISTAL', ROSQ: 'ROSQUINHA', REC: 'RECHEADO', RECH: 'RECHEADO', MORT: 'MORTADELA',
+    // mercearia
+    PIP: 'PIPOCA', PIPOC: 'PIPOCA', MILH: 'MILHO', BAT: 'BATATA', PALH: 'PALHA', AMEND: 'AMENDOIM',
+    FLOC: 'FLOCOS', FUB: 'FUBA', FERM: 'FERMENTO', BICARB: 'BICARBONATO', ADOC: 'ADOCANTE', ADOCANT: 'ADOCANTE',
+    CAPUC: 'CAPUCCINO', SOLUV: 'SOLUVEL', DESCAF: 'DESCAFEINADO', TORR: 'TORRADO', MOID: 'MOIDO',
+    PARB: 'PARBOILIZADO', PARBOIL: 'PARBOILIZADO', AGULH: 'AGULHINHA', CARIOC: 'CARIOCA', PRET: 'PRETO',
+    MASC: 'MASCAVO', CONFEIT: 'CONFEITEIRO', GRANULAD: 'GRANULADO', CREM: 'CREME', BEB: 'BEBIDA',
+    CONSERV: 'CONSERVA', AZEIT: 'AZEITONA', ERV: 'ERVILHA', SELET: 'SELETA', PALM: 'PALMITO',
+    CATCH: 'CATCHUP', KETCH: 'KETCHUP', MOST: 'MOSTARDA', VINAG: 'VINAGRE', TEMPER: 'TEMPERO',
+    CALD: 'CALDO', GAL: 'GALINHA', CARN: 'CARNE', LEGUM: 'LEGUMES', INST: 'INSTANTANEO',
+    PARAF: 'PARAFUSO', PEN: 'PENNE', SEMOL: 'SEMOLA', OVO: 'OVOS', SARD: 'SARDINHA', CONC: 'CONCENTRADO',
+    // doces e biscoitos
+    BOMB: 'BOMBOM', CHOCOL: 'CHOCOLATE', CHICL: 'CHICLETE', BAL: 'BALA', PIRUL: 'PIRULITO', GOIAB: 'GOIABADA',
+    WAF: 'WAFER', SALG: 'SALGADINHO', BISNAG: 'BISNAGUINHA', CRACK: 'CRACKER', AMANT: 'AMANTEIGADO',
+    MAISEN: 'MAISENA', ROSQUIN: 'ROSQUINHA', SOBREM: 'SOBREMESA',
+    // frios, laticínios e carnes
+    MARGAR: 'MARGARINA', MANT: 'MANTEIGA', MANTEIG: 'MANTEIGA', QJ: 'QUEIJO', QJO: 'QUEIJO', QUEIJ: 'QUEIJO',
+    PARM: 'PARMESAO', RAL: 'RALADO', FAT: 'FATIADO', BOV: 'BOVINA', SUIN: 'SUINA', COX: 'COXA',
+    SOBRECOX: 'SOBRECOXA', SASS: 'SASSAMI', CALAB: 'CALABRESA', TOUC: 'TOUCINHO', DEF: 'DEFUMADO',
+    HAMB: 'HAMBURGUER', NUGG: 'NUGGETS', EMP: 'EMPANADO', LAS: 'LASANHA', PIZ: 'PIZZA', SORV: 'SORVETE',
+    PICOL: 'PICOLE', PETIT: 'PETIT SUISSE', BEBLACT: 'BEBIDA LACTEA', FERMENT: 'FERMENTADO', UHT: 'UHT',
+    // bebidas
+    REFRESC: 'REFRESCO', ISOT: 'ISOTONICO', VIN: 'VINHO', VODK: 'VODKA', AGUARD: 'AGUARDENTE', GUAR: 'GUARANA',
+    CHAMP: 'CHAMPANHE', ESPUM: 'ESPUMANTE', TINT: 'TINTO', SUAV: 'SUAVE', GAS: 'GAS',
+    // limpeza
+    ALV: 'ALVEJANTE', LUSTR: 'LUSTRA', MOV: 'MOVEIS', LV: 'LAVA', LOUC: 'LOUCAS', ROUP: 'ROUPAS',
+    INSET: 'INSETICIDA', REPEL: 'REPELENTE', DESENG: 'DESENGORDURANTE', SAC: 'SACO', LIX: 'LIXO',
+    ESPONJ: 'ESPONJA', ESP: 'ESPONJA', ACO: 'ACO', ALUM: 'ALUMINIO', GUARD: 'GUARDANAPO', TOAL: 'TOALHA',
+    FOSF: 'FOSFORO', ISQ: 'ISQUEIRO', CARV: 'CARVAO', VASS: 'VASSOURA', RODO: 'RODO', PREND: 'PREGADOR',
+    // higiene
+    DESOD: 'DESODORANTE', ANTITR: 'ANTITRANSPIRANTE', AER: 'AEROSOL', SHAMP: 'SHAMPOO', SH: 'SHAMPOO',
+    CONDIC: 'CONDICIONADOR', ESC: 'ESCOVA', ENXAG: 'ENXAGUANTE', BUC: 'BUCAL', FRALD: 'FRALDA', LENC: 'LENCO',
+    UMED: 'UMEDECIDO', HIDRAT: 'HIDRATANTE', PROT: 'PROTETOR', BARB: 'BARBEAR', APAR: 'APARELHO', ABSORV: 'ABSORVENTE',
+    // pet e outros
+    RAC: 'RACAO', CAES: 'CAES', GAT: 'GATO', ADUL: 'ADULTO', FILH: 'FILHOTE', DESC: 'DESCARTAVEL', DESCART: 'DESCARTAVEL',
+    // hortifruti
+    CEB: 'CEBOLA', ALH: 'ALHO', TOMAT: 'TOMATE', BATAT: 'BATATA', CENOUR: 'CENOURA', BANAN: 'BANANA',
+    LARANJ: 'LARANJA', MARAC: 'MARACUJA'
   };
+  // Expressões que ficam melhores com "de" (aplicadas depois de expandir as abreviações)
+  const FRASES = [
+    [/\bMILHO PIPOCA\b/g, 'MILHO DE PIPOCA'], [/\bOLEO (SOJA|GIRASSOL|MILHO|CANOLA)\b/g, 'OLEO DE $1'],
+    [/\bFARINHA (TRIGO|MANDIOCA|MILHO|ROSCA)\b/g, 'FARINHA DE $1'], [/\b(MOLHO|EXTRATO|POLPA) TOMATE\b/g, '$1 DE TOMATE'],
+    [/\bPAO (FORMA|QUEIJO|HOT DOG|HAMBURGUER)\b/g, 'PAO DE $1'], [/\b(AGUA|LEITE|DOCE|COCO) (COCO|LEITE)\b/g, '$1 DE $2'],
+    [/\bCREME LEITE\b/g, 'CREME DE LEITE'], [/\b(ESPONJA|PALHA|LA) ACO\b/g, '$1 DE ACO'],
+    [/\bSACO LIXO\b/g, 'SACO DE LIXO'], [/\bCALDO (GALINHA|CARNE|LEGUMES)\b/g, 'CALDO DE $1'],
+    [/\bCREME DENTAL\b/g, 'CREME DENTAL'], [/\bPAPEL TOALHA\b/g, 'PAPEL TOALHA'],
+    [/\bLEITE PO\b/g, 'LEITE PO'], [/\bPE MOLEQUE\b/g, 'PE DE MOLEQUE'], [/\bQUEIJO RALADO\b/g, 'QUEIJO RALADO'],
+    [/\bFLOCOS MILHO\b/g, 'FLOCOS DE MILHO'], [/\bFUBA MILHO\b/g, 'FUBA DE MILHO'], [/\bSUCO PO\b/g, 'SUCO PO']
+  ];
   // Palavras que não ajudam a identificar o produto
   const IGNORAR = new Set(['DE', 'DA', 'DO', 'DAS', 'DOS', 'E', 'C', 'COM', 'SEM', 'EM', 'P', 'PARA',
     'UN', 'UND', 'UNID', 'UNIDADE', 'PCT', 'PC', 'PCTE', 'PACOTE', 'CX', 'CXA', 'CAIXA', 'FD', 'FDO', 'FARDO',
@@ -136,6 +184,12 @@
 
   // Acentos de palavras comuns (as notas costumam vir sem acento)
   const ACENTOS = {
+    NESTLE: 'Nestlé', PANCO: 'Panco', FUBA: 'Fubá', ADOCANTE: 'Adoçante', SOLUVEL: 'Solúvel', PARMESAO: 'Parmesão', SUINA: 'Suína', MOIDO: 'Moído',
+    MOIDA: 'Moída', ALUMINIO: 'Alumínio', LENCO: 'Lenço', MOVEIS: 'Móveis', LOUCAS: 'Louças', FOSFORO: 'Fósforo',
+    CARVAO: 'Carvão', ISOTONICO: 'Isotônico', RACAO: 'Ração', CAES: 'Cães', PICOLE: 'Picolé', HAMBURGUER: 'Hambúrguer',
+    ACO: 'Aço', FLOCAO: 'Flocão', CAPUCCINO: 'Cappuccino', PATE: 'Patê', BEBE: 'Bebê', DESCARTAVEL: 'Descartável',
+    MARACUJA: 'Maracujá', GUARANA: 'Guaraná', INSTANTANEO: 'Instantâneo', SEMOLA: 'Sêmola', GAS: 'Gás',
+    LACTEO: 'Lácteo', MUCARELA: 'Muçarela', AGUARDENTE: 'Aguardente', CHAMPANHE: 'Champanhe', PE: 'Pé',
     JOAO: 'João', FEIJAO: 'Feijão', ACUCAR: 'Açúcar', CAFE: 'Café', OLEO: 'Óleo', SABAO: 'Sabão',
     MACARRAO: 'Macarrão', PAO: 'Pão', LIMAO: 'Limão', MAMAO: 'Mamão', REQUEIJAO: 'Requeijão', PILAO: 'Pilão',
     HIGIENICO: 'Higiênico', AGUA: 'Água', CHA: 'Chá', LINGUICA: 'Linguiça', FECULA: 'Fécula', ALCOOL: 'Álcool',
@@ -162,8 +216,14 @@
       .replace(/\b1\s*X\s*(?=\d)/g, '')               // "1X370G" → "370G" (embalagem com 1)
       .replace(/\bM\s*\.?\s*USO\b/g, 'MULTIUSO')
       .replace(/(\d)\s+(KGS?|GRS?|G|ML|LTS?|L)\b/g, '$1$2'); // "15 GR" → "15GR"
+    // 1º expande abreviações (só palavras; medidas ficam como estão) e aplica as expressões com "de"
+    let exp1 = sa.replace(/\bC\/A\b/g, 'COM ABAS').split(' ').map(t => {
+      const limpo = /^[A-Z]{2,}\.$/.test(t) ? t.slice(0, -1) : t;
+      return /^[A-Z][A-Z0-9]*$/.test(limpo) && ABREV[limpo] && !['PET', 'LATA', 'ZERO', 'DIET', 'LIGHT', 'UHT'].includes(limpo) ? ABREV[limpo] : limpo;
+    }).join(' ');
+    FRASES.forEach(([re, troca]) => { exp1 = exp1.replace(re, troca); });
     const out = [];
-    sa.replace(/\bC\/A\b/g, 'COM ABAS').split(' ').forEach((t, i) => {
+    exp1.split(' ').forEach((t, i) => {
       if (/^[A-Z]{2,}\.$/.test(t)) t = t.slice(0, -1); // "NOR." → "NOR"
       const un = t.match(/^(\d+)(UND|UNID|UN)$/);
       if (un) { out.push(un[1] + ' un'); return; }
@@ -176,8 +236,7 @@
         out.push(v + u); return;
       }
       if (/^\d+X\d/.test(t)) { out.push(t.replace('X', 'x').toLowerCase().replace(/(\d)l$/, '$1L')); return; }
-      const exp = ABREV[t] && !['PET', 'LATA', 'ZERO', 'DIET', 'LIGHT'].includes(t) ? ABREV[t] : t;
-      exp.split(' ').forEach(w => {
+      [t].forEach(w => {
         if (ACENTOS[w]) out.push(ACENTOS[w]);
         else if (i > 0 && MINUSC.has(w)) out.push(w.toLowerCase());
         else if (/^(KG|G|GR|ML|L|LT|UN)$/.test(w)) out.push(w === 'L' || w === 'LT' ? 'L' : w.toLowerCase());
